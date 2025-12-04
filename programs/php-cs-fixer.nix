@@ -26,18 +26,20 @@ in
   options.programs.php-cs-fixer = {
     configFile = lib.mkOption {
       description = "Path to php-cs-fixer config file.";
-      type = types.oneOf [
-        types.str
-        types.path
-      ];
-      default = "./.php-cs-fixer.php";
+      type = types.nullOr (
+        types.oneOf [
+          types.str
+          types.path
+        ]
+      );
+      default = null;
       example = "./.php-cs-fixer.dist.php";
     };
   };
 
   config = lib.mkIf cfg.enable {
     settings.formatter.php-cs-fixer = {
-      options = [
+      options = lib.optionals (cfg.configFile != null) [
         "--config"
         "${cfg.configFile}"
       ];
